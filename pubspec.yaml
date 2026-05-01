@@ -41,13 +41,33 @@ dependencies:
   cached_network_image: ^3.4.1
   image_picker: ^1.1.2
   fl_chart: ^1.0.0
-  google_fonts: ^6.2.1
+  google_fonts: ^8.0.2
+  flutter_image_stack: ^0.0.7
+  slide_to_act: ^2.0.2
+  overlay_support: ^2.1.0
+  dotted_border: ^2.1.0
+  http: ^1.4.0
+  path_provider: ^2.1.5
+  badges: ^3.1.2
+  month_picker_dialog: ^6.2.3
+  table_calendar: ^3.2.0
+  google_maps_flutter: ^2.12.3
+  geolocator: ^14.0.1
+  expansion_widget: ^0.1.0
+  fpdart: ^1.1.1
+  injectable: ^2.5.0
+  get_it: ^8.0.3
+  
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^5.0.0
   flutter_native_splash: ^2.4.6
+  injectable_generator: ^2.7.0
+  flutter_launcher_icons: ^0.14.4
+  build_runner: ^2.5.4
+  rename: ^3.1.0
 
 flutter:
   uses-material-design: true

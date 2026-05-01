@@ -1,20 +1,22 @@
 import 'dart:io';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:hulul_employee/core/config/global_cubit/global_cubit.dart';
 import 'package:hulul_employee/core/constants/app_icons.dart';
 import 'package:hulul_employee/core/constants/app_strings.dart';
-import 'package:hulul_employee/core/helper/navigator.dart';
-import 'package:hulul_employee/core/routes/app_routes.dart';
+import 'package:hulul_employee/core/constants/enums.dart';
 import 'package:hulul_employee/core/theme/app_colors.dart';
 import 'package:hulul_employee/core/theme/app_text_styles.dart';
 import 'package:hulul_employee/core/utils/image_pick_helper.dart';
 import 'package:hulul_employee/core/widgets/custom_button.dart';
 import 'package:hulul_employee/core/widgets/custom_dropdown_field.dart';
 import 'package:hulul_employee/core/widgets/custom_text_field.dart';
-import 'package:hulul_employee/core/widgets/view_full_image.dart';
-import 'package:image_picker/image_picker.dart';
+import 'package:hulul_employee/features/auth/presentation/cubit/edit_profile/edit_profile_cubit.dart';
+import 'package:hulul_employee/features/auth/presentation/cubit/edit_profile/edit_profile_state.dart';
 
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({super.key});
@@ -24,331 +26,375 @@ class EditProfileScreen extends StatefulWidget {
 }
 
 class _EditProfileScreenState extends State<EditProfileScreen> {
-  final TextEditingController _fullNameController = TextEditingController();
-  final TextEditingController _idNumberController = TextEditingController();
-  final TextEditingController _mobileController = TextEditingController();
-  final TextEditingController _emailController = TextEditingController();
-  final TextEditingController _educationController = TextEditingController();
-  final TextEditingController _birthDateController = TextEditingController();
-
-  String _selectedNationality = 'egyption';
-  String _selectedSex = 'Male';
-  XFile? _image;
   @override
-  void dispose() {
-    _fullNameController.dispose();
-    _idNumberController.dispose();
-    _mobileController.dispose();
-    _emailController.dispose();
-    _educationController.dispose();
-    _birthDateController.dispose();
-    super.dispose();
+  void initState() {
+    super.initState();
+    final user = context.read<GlobalCubit>().state.user;
+    if (user != null) {
+      context.read<EditProfileCubit>().init(user);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.white,
-      appBar: AppBar(
-        backgroundColor: AppColors.white,
-        surfaceTintColor: AppColors.white,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios, color: AppColors.darkBlack),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        title: Text(
-          AppStrings.instance.editProfileTitle,
-          style: AppTextStyles.fontNotoSans20DarkBlackBold,
-        ),
-        centerTitle: true,
-        actions: [
-          Stack(
-            children: [
-              GestureDetector(
-                onTap: () {
-                  if (_image != null) {
-                    context.push(ViewFullImage(imageUrl: _image!.path));
-                  }
-                },
-                child: Container(
-                  width: 45.w,
-                  height: 45.w,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    image:
-                        _image != null
-                            ? DecorationImage(
-                              image: FileImage(File(_image!.path)),
-                              fit: BoxFit.cover,
-                            )
-                            : null,
-                    color: AppColors.lightOrange.withAlpha(112),
-                  ),
-                ),
+    return BlocConsumer<EditProfileCubit, EditProfileState>(
+      listener: (context, state) {
+        if (state.status == ViewStatus.success) {
+          Navigator.of(context).pop();
+        }
+      },
+      builder: (context, state) {
+        final cubit = context.read<EditProfileCubit>();
+        final user = context.read<GlobalCubit>().state.user;
+
+        return Scaffold(
+          backgroundColor: AppColors.white,
+          appBar: AppBar(
+            backgroundColor: AppColors.white,
+            surfaceTintColor: AppColors.white,
+            elevation: 0,
+            leading: IconButton(
+              icon: const Icon(
+                Icons.arrow_back_ios,
+                color: AppColors.darkBlack,
               ),
-              Positioned(
-                bottom: 0,
-                right: 0,
-                child: GestureDetector(
-                  onTap: () async {
-                    _image = await ImagePickHelper.pickImageFromGallery();
-                    setState(() {});
-                  },
-                  child: Container(
-                    width: 20.w,
-                    height: 20.w,
-                    padding: EdgeInsets.all(3.r),
-                    decoration: BoxDecoration(
-                      color: AppColors.orange,
-                      shape: BoxShape.circle,
-                    ),
-                    child: SvgPicture.asset(AppIcons.edit),
-                  ),
-                ),
-              ),
-            ],
+              onPressed: () => Navigator.of(context).pop(),
+            ),
+            title: Text(
+              AppStrings.instance.editProfileTitle,
+              style: AppTextStyles.fontNotoSans20DarkBlackBold,
+            ),
+            centerTitle: true,
           ),
-        ],
-        actionsPadding: EdgeInsets.symmetric(horizontal: 10.w),
-      ),
-      body: SingleChildScrollView(
-        padding: EdgeInsets.all(16.w),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              AppStrings.instance.fullName,
-              style: AppTextStyles.fontNotoSans14DarkBlackBold,
-            ),
-            SizedBox(height: 8.h),
-            CustomTextField(
-              controller: _fullNameController,
-              isEnabled: false,
-              hintText: AppStrings.instance.fullNameHint,
-              prefixIcon: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 10.h, vertical: 15.w),
-                child: SvgPicture.asset(
-                  AppIcons.user,
-                  width: 24.w,
-                  height: 24.h,
-                ),
-              ),
-            ),
-
-            SizedBox(height: 16.h),
-
-            // ID Number Field
-            Text(
-              AppStrings.instance.idNumber,
-              style: AppTextStyles.fontNotoSans14DarkBlackBold,
-            ),
-            SizedBox(height: 8.h),
-            CustomTextField(
-              controller: _idNumberController,
-              isEnabled: false,
-              hintText: AppStrings.instance.idNumberHint,
-              prefixIcon: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 10.h, vertical: 15.w),
-                child: SvgPicture.asset(AppIcons.id, width: 24.w, height: 24.h),
-              ),
-              keyboardType: TextInputType.number,
-            ),
-
-            SizedBox(height: 16.h),
-
-            // Mobile Number and Nationality in a Row
-            Row(
+          body: SingleChildScrollView(
+            padding: EdgeInsets.all(16.w),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Mobile Number Field
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                Center(
+                  child: Stack(
                     children: [
-                      Text(
-                        AppStrings.instance.mobileNumber,
-                        style: AppTextStyles.fontNotoSans14DarkBlackBold,
+                      Container(
+                        width: 100.w,
+                        height: 100.w,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(color: AppColors.orange, width: 2),
+                        ),
+                        child: ClipOval(
+                          child:
+                              state.profilePhotoPath != null
+                                  ? Image.file(
+                                    File(state.profilePhotoPath!),
+                                    fit: BoxFit.cover,
+                                  )
+                                  : CachedNetworkImage(
+                                    imageUrl: user?.profilePhotoPath ?? '',
+                                    fit: BoxFit.cover,
+                                    placeholder:
+                                        (context, url) => const Center(
+                                          child: CircularProgressIndicator(),
+                                        ),
+                                    errorWidget:
+                                        (context, url, error) => Icon(
+                                          Icons.person,
+                                          size: 50.r,
+                                          color: AppColors.grey,
+                                        ),
+                                  ),
+                        ),
                       ),
-                      SizedBox(height: 8.h),
-                      CustomTextField(
-                        isEnabled: false,
-                        height: 54.h,
-                        controller: _mobileController,
-                        hintText: AppStrings.instance.mobileNumberHint,
-                        prefixIcon: Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 10.h,
-                            vertical: 15.w,
-                          ),
-                          child: SvgPicture.asset(
-                            AppIcons.phone,
-                            width: 24.w,
-                            height: 24.h,
+                      Positioned(
+                        bottom: 0,
+                        right: 0,
+                        child: GestureDetector(
+                          onTap: () async {
+                            final image =
+                                await ImagePickHelper.pickImageFromGallery();
+                            if (image != null) {
+                              cubit.profilePhotoChanged(image.path);
+                            }
+                          },
+                          child: Container(
+                            width: 30.w,
+                            height: 30.w,
+                            padding: EdgeInsets.all(5.r),
+                            decoration: const BoxDecoration(
+                              color: AppColors.orange,
+                              shape: BoxShape.circle,
+                            ),
+                            child: SvgPicture.asset(
+                              AppIcons.edit,
+                              colorFilter: const ColorFilter.mode(
+                                AppColors.white,
+                                BlendMode.srcIn,
+                              ),
+                            ),
                           ),
                         ),
-                        keyboardType: TextInputType.phone,
                       ),
                     ],
                   ),
                 ),
-                SizedBox(width: 16.w),
-                // Nationality Dropdown
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Replace 'Nationality' with
+                SizedBox(height: 32.h),
 
-                      // Replace 'Gender' with
-                      Text(
-                        AppStrings.instance.nationality,
-                        style: AppTextStyles.fontNotoSans14DarkBlackBold,
-                      ),
-                      SizedBox(height: 8.h),
-                      CustomDropdownField<String>(
-                        isEnabled: false,
-                        value: _selectedNationality,
-                        items: ['saudi', 'egyption'],
-                        itemLabelBuilder: (sex) => sex,
-                        onChanged: (String? newValue) {
-                          if (newValue != null) {
-                            setState(() {
-                              _selectedSex = newValue;
-                            });
-                          }
-                        },
-                      ),
-                    ],
+                Text(
+                  AppStrings.instance.fullName,
+                  style: AppTextStyles.fontNotoSans14DarkBlackBold,
+                ),
+                SizedBox(height: 8.h),
+                CustomTextField(
+                  controller: cubit.fullNameController,
+                  hintText: AppStrings.instance.fullNameHint,
+                  prefixIcon: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 10.h,
+                      vertical: 10.w,
+                    ),
+                    child: SvgPicture.asset(
+                      AppIcons.user,
+                      width: 20.w,
+                      height: 20.h,
+                    ),
                   ),
+                ),
+
+                SizedBox(height: 12.h),
+
+                Text(
+                  AppStrings.instance.idNumber,
+                  style: AppTextStyles.fontNotoSans14DarkBlackBold,
+                ),
+                SizedBox(height: 8.h),
+                CustomTextField(
+                  controller: cubit.idNumberController,
+                  isEnabled: false,
+                  hintText: AppStrings.instance.idNumberHint,
+                  prefixIcon: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 10.h,
+                      vertical: 10.w,
+                    ),
+                    child: SvgPicture.asset(
+                      AppIcons.id,
+                      width: 20.w,
+                      height: 20.h,
+                    ),
+                  ),
+                  keyboardType: TextInputType.number,
+                ),
+
+                SizedBox(height: 12.h),
+
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            AppStrings.instance.mobileNumber,
+                            style: AppTextStyles.fontNotoSans14DarkBlackBold,
+                          ),
+                          SizedBox(height: 8.h),
+                          CustomTextField(
+                            controller: cubit.mobileController,
+                            hintText: AppStrings.instance.mobileNumberHint,
+                            prefixIcon: Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 10.w,
+                                vertical: 10.h,
+                              ),
+                              child: SvgPicture.asset(
+                                AppIcons.phone,
+                                width: 20.w,
+                                height: 20.h,
+                              ),
+                            ),
+                            keyboardType: TextInputType.phone,
+                          ),
+                        ],
+                      ),
+                    ),
+                    SizedBox(width: 16.w),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            AppStrings.instance.nationality,
+                            style: AppTextStyles.fontNotoSans14DarkBlackBold,
+                          ),
+                          SizedBox(height: 8.h),
+                          CustomDropdownField<String>(
+                            isEnabled: false,
+                            value: cubit.selectedNationality,
+                            items: const [
+                              'saudi',
+                              'egyption',
+                              'المملكة العربية السعودية',
+                              'Egyptian',
+                              'Saudi Arabia',
+                            ],
+                            itemLabelBuilder: (nat) {
+                              if (nat == 'saudi' ||
+                                  nat == 'Saudi Arabia' ||
+                                  nat == 'المملكة العربية السعودية') {
+                                return AppStrings.instance.nationalitySaudi;
+                              }
+                              if (nat == 'egyption' || nat == 'Egyptian') {
+                                return AppStrings.instance.nationalityEgyptian;
+                              }
+                              return nat;
+                            },
+                            onChanged: (val) {
+                              if (val != null) cubit.nationalityChanged(val);
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+
+                SizedBox(height: 12.h),
+
+                Text(
+                  AppStrings.instance.email,
+                  style: AppTextStyles.fontNotoSans14DarkBlackBold,
+                ),
+                SizedBox(height: 8.h),
+                CustomTextField(
+                  controller: cubit.emailController,
+                  hintText: AppStrings.instance.emailHint,
+                  prefixIcon: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 10.h,
+                      vertical: 10.w,
+                    ),
+                    child: SvgPicture.asset(
+                      AppIcons.email,
+                      width: 20.w,
+                      height: 20.h,
+                    ),
+                  ),
+                  keyboardType: TextInputType.emailAddress,
+                ),
+
+                SizedBox(height: 16.h),
+
+                Text(
+                  AppStrings.instance.educationalQualification,
+                  style: AppTextStyles.fontNotoSans14DarkBlackBold,
+                ),
+                SizedBox(height: 8.h),
+                CustomTextField(
+                  controller: cubit.moduleController,
+                  hintText: "Bachelor's Degree in Engineering",
+                  prefixIcon: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 10.h,
+                      vertical: 10.w,
+                    ),
+                    child: Icon(
+                      Icons.school,
+                      color: AppColors.darkBlack,
+                      size: 20.r,
+                    ),
+                  ),
+                ),
+
+                SizedBox(height: 16.h),
+
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            AppStrings.instance.birthDate,
+                            style: AppTextStyles.fontNotoSans14DarkBlackBold,
+                          ),
+                          SizedBox(height: 8.h),
+                          CustomTextField(
+                            controller: cubit.birthDateController,
+                            isEnabled: false,
+                            hintText: "4/5/1998",
+                            prefixIcon: Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 10.h,
+                                vertical: 10.w,
+                              ),
+                              child: Icon(
+                                Icons.calendar_today,
+                                color: AppColors.darkBlack,
+                                size: 20.r,
+                              ),
+                            ),
+                            readOnly: true,
+                          ),
+                        ],
+                      ),
+                    ),
+                    SizedBox(width: 16.w),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            AppStrings.instance.gender,
+                            style: AppTextStyles.fontNotoSans14DarkBlackBold,
+                          ),
+                          SizedBox(height: 8.h),
+                          CustomDropdownField<String>(
+                            isEnabled: false,
+                            value: cubit.selectedGender,
+                            items: const ['Male', 'Female', 'ذكر', 'أنثى'],
+                            itemLabelBuilder: (sex) {
+                              if (sex == 'Male' || sex == 'ذكر') {
+                                return AppStrings.instance.genderMale;
+                              }
+                              if (sex == 'Female' || sex == 'أنثى') {
+                                return AppStrings.instance.genderFemale;
+                              }
+                              return sex;
+                            },
+                            onChanged: (val) {
+                              if (val != null) cubit.genderChanged(val);
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+
+                if (state.status == ViewStatus.failure) ...[
+                  SizedBox(height: 16.h),
+                  Center(
+                    child: Text(
+                      state.message ?? '',
+                      style: const TextStyle(color: Colors.red),
+                    ),
+                  ),
+                ],
+
+                SizedBox(height: 32.h),
+
+                CustomButton(
+                  text: AppStrings.instance.updateAccount,
+                  gradientColors: AppColors.orangeGradient,
+                  isLoading: state.status == ViewStatus.loading,
+                  onPressed: () {
+                    cubit.updateProfile();
+                  },
                 ),
               ],
             ),
-
-            SizedBox(height: 16.h),
-
-            // Email Field
-            Text(
-              AppStrings.instance.email,
-              style: AppTextStyles.fontNotoSans14DarkBlackBold,
-            ),
-            SizedBox(height: 8.h),
-            CustomTextField(
-              controller: _emailController,
-              hintText: AppStrings.instance.emailHint,
-              prefixIcon: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 10.h, vertical: 15.w),
-                child: SvgPicture.asset(
-                  AppIcons.email,
-                  width: 24.w,
-                  height: 24.h,
-                ),
-              ),
-              keyboardType: TextInputType.emailAddress,
-            ),
-
-            SizedBox(height: 16.h),
-
-            // Educational Qualification Field
-            Text(
-              AppStrings.instance.educationalQualification,
-              style: AppTextStyles.fontNotoSans14DarkBlackBold,
-            ),
-            SizedBox(height: 8.h),
-            CustomTextField(
-              controller: _educationController,
-              hintText: "Bachelor's Degree in Engineering",
-              prefixIcon: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 10.h, vertical: 15.w),
-                child: Icon(Icons.school, color: AppColors.darkBlack, size: 24),
-              ),
-            ),
-
-            SizedBox(height: 16.h),
-
-            // Birth Date and Sex in a Row
-            Row(
-              children: [
-                // Birth Date Field
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        AppStrings.instance.birthDate,
-                        style: AppTextStyles.fontNotoSans14DarkBlackBold,
-                      ),
-                      SizedBox(height: 8.h),
-                      CustomTextField(
-                        controller: _birthDateController,
-                        isEnabled: false,
-                        hintText: "4/5/1998",
-                        prefixIcon: Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 10.h,
-                            vertical: 15.w,
-                          ),
-                          child: Icon(
-                            Icons.calendar_today,
-                            color: AppColors.darkBlack,
-                            size: 24,
-                          ),
-                        ),
-                        readOnly: true,
-                        onTap:
-                            () => showDatePicker(
-                              context: context,
-                              initialDate: DateTime.now(),
-                              firstDate: DateTime(1900),
-                              lastDate: DateTime.now(),
-                            ).then((value) {}),
-                      ),
-                    ],
-                  ),
-                ),
-                SizedBox(width: 16.w),
-                // Sex Dropdown
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        AppStrings.instance.gender,
-                        style: AppTextStyles.fontNotoSans14DarkBlackBold,
-                      ),
-                      SizedBox(height: 8.h),
-                      CustomDropdownField<String>(
-                        isEnabled: false,
-                        value: _selectedSex,
-                        items: ['Male', 'Female'],
-                        itemLabelBuilder: (sex) => sex,
-                        onChanged: (String? newValue) {
-                          if (newValue != null) {
-                            setState(() {
-                              _selectedSex = newValue;
-                            });
-                          }
-                        },
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-
-            SizedBox(height: 32.h),
-
-            // Update Button
-            CustomButton(
-              text: AppStrings.instance.updateAccount,
-              gradientColors: AppColors.orangeGradient,
-              onPressed: () async {
-                await Future.delayed(Duration(seconds: 2));
-                context.pushNamed(AppRoutes.home);
-              },
-            ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }

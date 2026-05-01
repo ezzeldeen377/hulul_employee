@@ -9,51 +9,52 @@ import 'package:hulul_employee/core/routes/app_routes.dart';
 import 'package:hulul_employee/core/theme/app_colors.dart';
 import 'package:hulul_employee/core/theme/app_text_styles.dart';
 import 'package:hulul_employee/core/widgets/custom_button.dart';
+import 'package:hulul_employee/features/auth/presentation/cubit/create_password/create_password_args.dart';
 
 class SuccessVerifyScreen extends StatelessWidget {
-  const SuccessVerifyScreen({super.key});
+  final String? nationalId;
+  const SuccessVerifyScreen({super.key, this.nationalId});
 
   @override
   Widget build(BuildContext context) {
-    return  SafeArea(
-      child: Scaffold(
+    return Scaffold(
+      backgroundColor: AppColors.white,
+      resizeToAvoidBottomInset: true,
+      appBar: AppBar(
         backgroundColor: AppColors.white,
-        resizeToAvoidBottomInset: true,
-        appBar: AppBar(
-          backgroundColor: AppColors.white,
-          surfaceTintColor: AppColors.white,
-          leading: IconButton(
-            icon: Icon(Icons.arrow_back_ios, color: AppColors.darkBlack),
-            onPressed: () => Navigator.of(context).pop(
-              
-            )
-          ),
+        surfaceTintColor: AppColors.white,
+      ),
+      body: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 36.h),
+        child: Column(
+          children: [
+            SvgPicture.asset(
+              AppIcons.successVerifyLogo,
+              height: 376.h,
+              width: 376.w,
+            ),
+            SizedBox(height: 16.h),
+            Text(
+              AppStrings.instance.verificationSuccess,
+              style: AppTextStyles.fontNotoSans25DarkBlackBold,
+            ),
+            Spacer(),
+            CustomButton(
+              gradientColors: AppColors.orangeGradient,
+              text: AppStrings.instance.done,
+              onPressed: () {
+                context.pushNamed(
+                  AppRoutes.createPassword,
+                  arguments: CreatePasswordArgs(
+                    nationalId: nationalId ?? '',
+                    isReset: false,
+                  ),
+                );
+              },
+            ),
+          ],
         ),
-        body: Padding(
-          padding:  EdgeInsets.symmetric(horizontal: 24.w, vertical: 36.h),
-          child: Column(
-            children: [
-              SvgPicture.asset(
-                AppIcons.successVerifyLogo,
-                height: 376.h,
-                width: 376.w,
-              ),
-              SizedBox(height: 16.h),
-              Text(
-             AppStrings.instance.verificationSuccess,
-                style: AppTextStyles.fontNotoSans25DarkBlackBold,
-              ),
-              Spacer(),
-              CustomButton(gradientColors: AppColors.orangeGradient,
-                text: AppStrings.instance.done,
-                onPressed: (){
-                context.pushNamed(AppRoutes.createPassword);
-                }
-              )
-            ],
-          ),
-        ),
-        ),
+      ),
     );
   }
 }

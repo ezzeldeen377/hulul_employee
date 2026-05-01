@@ -1,37 +1,39 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
+import 'package:hulul_employee/features/auth/data/repositories/auth_repository.dart';
+import 'package:hulul_employee/core/constants/enums.dart';
+import 'package:hulul_employee/core/helper/safe_emit_mixin.dart';
+import 'package:injectable/injectable.dart';
 
 part 'active_account_state.dart';
 
-class ActiveAccountCubit extends Cubit<ActiveAccountState> {
+@injectable
+class ActiveAccountCubit extends Cubit<ActiveAccountState>
+    with SafeEmitMixin<ActiveAccountState> {
+  final AuthRepository repository;
   final TextEditingController idController = TextEditingController();
 
-  ActiveAccountCubit() : super(const ActiveAccountState());
+  ActiveAccountCubit(this.repository) : super(const ActiveAccountState());
 
   void updateIdNumber(String value) {
-    bool isActive=state.isActive;
-    if (value.length >= 10) {
-   isActive=true;
-    }else{
-      isActive=false;
-    }
-    print("isActive:$isActive");
-    emit(state.copyWith(idNumber: value,isActive: isActive));
+    bool isActive = value.length >= 10;
+    emit(state.copyWith(idNumber: value, isActive: isActive));
   }
 
   void updateAcceptTerms(bool value) {
     emit(state.copyWith(acceptTerms: value));
   }
 
-  void activateAccount() async {
-    emit(state.copyWith(status: ActiveAccountStatus.loading));
-    try {
-      // Simulate activation logic
-      await Future.delayed(const Duration(seconds: 2));
-      emit(state.copyWith(status: ActiveAccountStatus.success));
-    } catch (e) {
-      emit(state.copyWith(status: ActiveAccountStatus.failure, errorMessage: e.toString()));
-    }
+  Future<void> activateAccount() async {
+    if (!state.isActive || !state.acceptTerms) return;
+
+    emit(state.copyWith(status: ViewStatus.loading));
+    final result = await repository.sendOtp(state.idNumber);
+
+    result.fold(
+      (l) => emit(state.copyWith(status: ViewStatus.failure, errorMessage: l.message)),
+      (r) => emit(state.copyWith(status: ViewStatus.success)),
+    );
   }
 
   void reset() {
@@ -40,7 +42,7 @@ class ActiveAccountCubit extends Cubit<ActiveAccountState> {
   }
 
   @override
-  Future<void> close() {
+  Future<void> close() async {
     idController.dispose();
     return super.close();
   }

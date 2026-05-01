@@ -1,29 +1,22 @@
-// ignore_for_file: public_member_api_docs, sort_constructors_first
 part of 'active_account_cubit.dart';
 
-enum ActiveAccountStatus { initial, loading, success, failure }
-extension ActiveAccountStatusExtension on ActiveAccountState {
-  bool get isInitial => status == ActiveAccountStatus.initial;
-  bool get isLoading => status == ActiveAccountStatus.loading;
-  bool get isSuccess => status == ActiveAccountStatus.success;
-  bool get isFailure => status == ActiveAccountStatus.failure;
-}
 class ActiveAccountState {
-  final ActiveAccountStatus status;
+  final ViewStatus status;
   final String? errorMessage;
   final String idNumber;
   final bool acceptTerms;
   final bool isActive;
+
   const ActiveAccountState({
-    this.status = ActiveAccountStatus.initial,
+    this.status = ViewStatus.initial,
     this.errorMessage,
     this.idNumber = '',
     this.acceptTerms = false,
-     this.isActive=false
+    this.isActive = false,
   });
 
   ActiveAccountState copyWith({
-    ActiveAccountStatus? status,
+    ViewStatus? status,
     String? errorMessage,
     String? idNumber,
     bool? acceptTerms,
@@ -37,6 +30,11 @@ class ActiveAccountState {
       isActive: isActive ?? this.isActive,
     );
   }
+
+  bool get isInitial => status == ViewStatus.initial;
+  bool get isLoading => status == ViewStatus.loading;
+  bool get isSuccess => status == ViewStatus.success;
+  bool get isFailure => status == ViewStatus.failure;
 
   @override
   String toString() {

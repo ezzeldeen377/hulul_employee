@@ -4,22 +4,45 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hulul_employee/core/config/global_cubit/language_cubit.dart';
 import 'package:hulul_employee/core/config/global_cubit/language_state.dart';
 import 'package:hulul_employee/core/constants/app_strings.dart';
+import 'package:hulul_employee/core/di/di.dart';
+import 'package:hulul_employee/core/helper/firebase_notification.dart';
 import 'package:hulul_employee/core/l10n/app_localizations.dart';
 import 'package:hulul_employee/core/routes/app_routes.dart';
 import 'package:hulul_employee/core/routes/route_generator.dart';
-
+import 'package:overlay_support/overlay_support.dart';
+import 'package:hulul_employee/core/services/cache_service.dart';
+import 'package:hulul_employee/core/config/global_cubit/global_cubit.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await ScreenUtil.ensureScreenSize();
-  runApp(
-    BlocProvider(create: (context) => LanguageCubit(), child: const MyApp()),
-  );
+  configureDependencies();
+
+  final cache = getIt<CacheService>();
+  final onboardingDone = await cache.isOnboardingCompleted();
+  final hasToken = (await cache.getToken()) != null;
   
+  String initialRoute = AppRoutes.onboarding;
+  if (hasToken) {
+    initialRoute = AppRoutes.main;
+  } else if (onboardingDone) {
+    initialRoute = AppRoutes.login;
+  }
+
+  runApp(
+    MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (_) => getIt<LanguageCubit>()),
+        BlocProvider(create: (_) => getIt<GlobalCubit>()),
+      ],
+      child: OverlaySupport.global(child: MyApp(initialRoute: initialRoute)),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  final String initialRoute;
+  const MyApp({super.key, required this.initialRoute});
 
   @override
   Widget build(BuildContext context) {
@@ -36,14 +59,12 @@ class MyApp extends StatelessWidget {
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
               locale: context.read<LanguageCubit>().currentLocale,
-              theme: ThemeData(
-                colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-                useMaterial3: true,
-              ),builder: (context, child) {
+              builder: (context, child) {
                 AppStrings.init(context);
                 return child!;
               },
-              initialRoute: AppRoutes.home,
+              // home: TabExample(),
+              initialRoute: initialRoute,
               onGenerateRoute: RouteGenerator.generateRoute,
             );
           },

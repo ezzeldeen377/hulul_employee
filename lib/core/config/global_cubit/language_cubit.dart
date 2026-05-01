@@ -1,15 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:hulul_employee/core/helper/safe_emit_mixin.dart';
+import 'package:injectable/injectable.dart';
 import 'language_state.dart';
 
-class LanguageCubit extends Cubit<LanguageState> {
+@lazySingleton
+class LanguageCubit extends Cubit<LanguageState> with SafeEmitMixin<LanguageState> {
   final FlutterSecureStorage storage;
   static const String _languageKey = 'selected_language';
 
-  LanguageCubit({FlutterSecureStorage? storage}) 
-      : storage = storage ?? const FlutterSecureStorage(),
-        super(const LanguageState()) {
+  LanguageCubit(this.storage) : super(const LanguageState()) {
     _initLanguage();
   }
 

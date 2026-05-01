@@ -171,7 +171,7 @@ class _AllowNotificationAlertState extends State<AllowNotificationAlert> {
                       
                       if (value) {
                         // Call the onAllow callback to request notification permission
-                        widget.onAllow?.call();
+                   widget.onAllow?.call();
                         // Close the dialog after allowing
                         Navigator.of(context).pop();
                       } else {

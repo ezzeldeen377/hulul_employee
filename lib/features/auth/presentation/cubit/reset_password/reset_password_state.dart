@@ -1,34 +1,30 @@
 // ignore_for_file: public_member_api_docs, sort_constructors_first
 part of 'reset_password_cubit.dart';
 
-enum ResetPasswordStatus { initial, loading, success, failure }
-extension ActiveAccountStatusExtension on ResetPasswordState {
-  bool get isInitial => status == ResetPasswordStatus.initial;
-  bool get isLoading => status == ResetPasswordStatus.loading;
-  bool get isSuccess => status == ResetPasswordStatus.success;
-  bool get isFailure => status == ResetPasswordStatus.failure;
-}
 class ResetPasswordState {
-  final ResetPasswordStatus status;
+  final ViewStatus status;
   final String? errorMessage;
   final String idNumber;
   final bool acceptTerms;
   final bool isActive;
+  final String? resetToken;
+
   const ResetPasswordState({
-     this.status=ResetPasswordStatus.initial,
+    this.status = ViewStatus.initial,
     this.errorMessage,
-     this.idNumber='',
-     this.acceptTerms=false,
-     this.isActive=false,
+    this.idNumber = '',
+    this.acceptTerms = false,
+    this.isActive = false,
+    this.resetToken,
   });
 
-
   ResetPasswordState copyWith({
-    ResetPasswordStatus? status,
+    ViewStatus? status,
     String? errorMessage,
     String? idNumber,
     bool? acceptTerms,
     bool? isActive,
+    String? resetToken,
   }) {
     return ResetPasswordState(
       status: status ?? this.status,
@@ -36,13 +32,17 @@ class ResetPasswordState {
       idNumber: idNumber ?? this.idNumber,
       acceptTerms: acceptTerms ?? this.acceptTerms,
       isActive: isActive ?? this.isActive,
+      resetToken: resetToken ?? this.resetToken,
     );
   }
+
+  bool get isInitial => status == ViewStatus.initial;
+  bool get isLoading => status == ViewStatus.loading;
+  bool get isSuccess => status == ViewStatus.success;
+  bool get isFailure => status == ViewStatus.failure;
 
   @override
   String toString() {
     return 'ResetPasswordState(status: $status, errorMessage: $errorMessage, idNumber: $idNumber, acceptTerms: $acceptTerms, isActive: $isActive)';
   }
-
-  
 }

@@ -8,8 +8,9 @@ import 'package:hulul_employee/core/theme/app_colors.dart';
 import 'package:hulul_employee/core/theme/app_text_styles.dart';
 import 'package:hulul_employee/core/widgets/custom_button.dart';
 import 'package:hulul_employee/core/widgets/custom_text_field.dart';
-import 'package:hulul_employee/features/auth/presentation/cubit/active_account/active_account_cubit.dart';
 import 'package:hulul_employee/features/auth/presentation/cubit/reset_password/reset_password_cubit.dart';
+import 'package:hulul_employee/features/auth/presentation/cubit/verify/verify_args.dart';
+import 'package:hulul_employee/core/constants/enums.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hulul_employee/core/constants/app_strings.dart';
 import 'package:hulul_employee/core/constants/app_images.dart';
@@ -25,7 +26,15 @@ class ResetPasswordScreen extends StatelessWidget {
     return BlocListener<ResetPasswordCubit, ResetPasswordState>(
       listener: (context, state) {
         if (state.isSuccess) {
-          context.pushNamed(AppRoutes.verify);
+          context.pushNamed(
+            AppRoutes.verify,
+            arguments: {
+              'nationalId': state.idNumber ?? '',
+              'isFromActive': false,
+              'isFromLogin': false,
+              'resetToken': state.resetToken,
+            },
+          );
         }
       },
       child: ColoredBox(
@@ -163,7 +172,7 @@ class ResetPasswordScreen extends StatelessWidget {
                               isLoading:
                                   state.isLoading,
                               onPressed: () {
-                                cubit.activateAccount();
+                                cubit.forgetPassword();
                               },
                             );
                           },

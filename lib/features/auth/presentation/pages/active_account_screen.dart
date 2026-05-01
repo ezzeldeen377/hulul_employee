@@ -13,7 +13,9 @@ import 'package:hulul_employee/core/constants/app_icons.dart';
 import 'package:hulul_employee/core/widgets/custom_button.dart';
 import 'package:hulul_employee/core/widgets/custom_text_field.dart';
 import 'package:hulul_employee/features/auth/presentation/cubit/active_account/active_account_cubit.dart';
-
+import 'package:hulul_employee/features/auth/presentation/cubit/verify/verify_args.dart';
+import 'package:hulul_employee/core/constants/enums.dart';
+import 'package:hulul_employee/core/utils/custom_toast.dart';
 
 class ActiveAccountScreen extends StatelessWidget {
   const ActiveAccountScreen({super.key});
@@ -24,7 +26,16 @@ class ActiveAccountScreen extends StatelessWidget {
     return BlocListener<ActiveAccountCubit, ActiveAccountState>(
       listener: (context, state) {
         if (state.isSuccess) {
-          context.pushNamed(AppRoutes.verify);
+          context.pushNamed(
+            AppRoutes.verify,
+            arguments: {
+              'nationalId': cubit.idController.text,
+              'isFromActive': true,
+              'isFromLogin': false,
+            },
+          );
+        } else if (state.isFailure && state.errorMessage != null) {
+          CustomToast.showFailure(state.errorMessage!);
         }
       },
       child: ColoredBox(
@@ -52,10 +63,7 @@ class ActiveAccountScreen extends StatelessWidget {
                           width: 150.w,
                         ),
                         SizedBox(height: 20.h),
-                        SvgPicture.asset(
-                          AppIcons.activeAccountLogo,
-                        
-                        ),
+                        SvgPicture.asset(AppIcons.activeAccountLogo),
                         SizedBox(height: 60.h),
                         RichText(
                           textAlign: TextAlign.start,
@@ -79,7 +87,8 @@ class ActiveAccountScreen extends StatelessWidget {
                           style: AppTextStyles.fontNotoSans14DarkBlackBold,
                         ),
                         SizedBox(height: 6.h),
-                        CustomTextField(maxLength: 10,
+                        CustomTextField(
+                          maxLength: 10,
                           controller: cubit.idController,
                           hintText: AppStrings.instance.enterIdNumber,
                           keyboardType: TextInputType.number,
@@ -113,9 +122,10 @@ class ActiveAccountScreen extends StatelessWidget {
                             Expanded(
                               child: RichText(
                                 text: TextSpan(
-                                  style: AppTextStyles.fontNotoSans12GreyRegular,
+                                  style:
+                                      AppTextStyles.fontNotoSans12GreyRegular,
                                   children: [
-                                     TextSpan(
+                                    TextSpan(
                                       text: AppStrings.instance.signUpAgreement,
                                     ),
                                     TextSpan(
@@ -129,7 +139,7 @@ class ActiveAccountScreen extends StatelessWidget {
                                               // Navigate to terms page
                                             },
                                     ),
-                                     TextSpan(text: AppStrings.instance.and),
+                                    TextSpan(text: AppStrings.instance.and),
                                     TextSpan(
                                       text: AppStrings.instance.privacyPolicy,
                                       style:
@@ -157,15 +167,13 @@ class ActiveAccountScreen extends StatelessWidget {
                                   state.isActive,
                               text: AppStrings.instance.activateYourAccount,
                               gradientColors: AppColors.orangeGradient,
-                              isLoading:
-                                  state.status == ActiveAccountStatus.loading,
+                              isLoading: state.status == ViewStatus.loading,
                               onPressed: () {
                                 cubit.activateAccount();
                               },
                             );
                           },
                         ),
-                      
                       ],
                     ),
                   ),
@@ -173,31 +181,26 @@ class ActiveAccountScreen extends StatelessWidget {
               ),
               bottomNavigationBar: BottomAppBar(
                 color: AppColors.transparent,
-                 height: 50.h,
-                child:   Center(
-                          child: RichText(
-                            text: TextSpan(
-                              style: AppTextStyles.fontNotoSans10GreyExtraLight,
-                              children: [
-                                 TextSpan(
-                                  text: AppStrings.instance.alreadyHaveAccount,
-                                ),
-                                TextSpan(
-                                  text: AppStrings.instance.signIn,
-                                  style: AppTextStyles.fontNotoSans10OrangeBold,
-                                  recognizer:
-                                      TapGestureRecognizer()
-                                        ..onTap = () {
-                                          Navigator.pushNamed(
-                                            context,
-                                            AppRoutes.login,
-                                          );
-                                        },
-                                ),
-                              ],
-                            ),
-                          ),
+                height: 50.h,
+                child: Center(
+                  child: RichText(
+                    text: TextSpan(
+                      style: AppTextStyles.fontNotoSans10GreyExtraLight,
+                      children: [
+                        TextSpan(text: AppStrings.instance.alreadyHaveAccount),
+                        TextSpan(
+                          text: AppStrings.instance.signIn,
+                          style: AppTextStyles.fontNotoSans10OrangeBold,
+                          recognizer:
+                              TapGestureRecognizer()
+                                ..onTap = () {
+                                  Navigator.pushNamed(context, AppRoutes.login);
+                                },
                         ),
+                      ],
+                    ),
+                  ),
+                ),
               ),
             ),
           ],
