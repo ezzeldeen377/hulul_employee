@@ -35,14 +35,14 @@ Future<void> main() async {
         BlocProvider(create: (_) => getIt<LanguageCubit>()),
         BlocProvider(create: (_) => getIt<GlobalCubit>()),
       ],
-      child: OverlaySupport.global(child: MyApp(initialRoute: initialRoute)),
+      child: OverlaySupport.global(child: MyApp(resolvedRoute: initialRoute)),
     ),
   );
 }
 
 class MyApp extends StatelessWidget {
-  final String initialRoute;
-  const MyApp({super.key, required this.initialRoute});
+  final String resolvedRoute;
+  const MyApp({super.key, required this.resolvedRoute});
 
   @override
   Widget build(BuildContext context) {
@@ -63,8 +63,15 @@ class MyApp extends StatelessWidget {
                 AppStrings.init(context);
                 return child!;
               },
-              // home: TabExample(),
-              initialRoute: initialRoute,
+              initialRoute: AppRoutes.initial,
+              onGenerateInitialRoutes: (initialRouteName) => [
+                RouteGenerator.generateRoute(
+                  RouteSettings(
+                    name: AppRoutes.initial,
+                    arguments: resolvedRoute,
+                  ),
+                ),
+              ],
               onGenerateRoute: RouteGenerator.generateRoute,
             );
           },

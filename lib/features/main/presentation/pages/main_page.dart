@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:hulul_employee/core/config/global_cubit/global_cubit.dart';
+import 'package:hulul_employee/core/config/global_cubit/global_state.dart';
 import 'package:hulul_employee/core/constants/app_icons.dart';
 import 'package:hulul_employee/core/constants/app_strings.dart';
 import 'package:hulul_employee/core/di/di.dart';
@@ -15,6 +17,8 @@ import 'package:hulul_employee/features/task_manager/presentation/cubit/home/tas
 import 'package:hulul_employee/features/task_manager/presentation/screens/task_manager_home_screen.dart';
 import 'package:lottie/lottie.dart';
 
+import 'package:hulul_employee/core/utils/role_manager.dart';
+
 class MainPage extends StatefulWidget {
   const MainPage({super.key});
 
@@ -22,19 +26,18 @@ class MainPage extends StatefulWidget {
   createState() => _MainPage();
 }
 
+class _TabItem {
+  final Widget screen;
+  final String icon;
+  final String label;
+
+  _TabItem({required this.screen, required this.icon, required this.label});
+}
+
 class _MainPage extends State<MainPage> {
   int _currentIndex = 0;
   final PageController _pageController = PageController();
 
-  final List<Widget> _screens = [
-    BlocProvider(
-      create: (_) => getIt<TaskManagerHomeCubit>(),
-      child: const TaskManagerHomeScreen(),
-    ),
-    HomeScreen(),
-    CustomersHome(),
-    SettingsScreen(),
-  ];
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -63,71 +66,150 @@ class _MainPage extends State<MainPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.white,
-      body: PageView(
-        controller: _pageController,
-        onPageChanged: _onPageChanged,
-        children: _screens,
-      ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-      extendBody: true,
-      floatingActionButton: GestureDetector(
-        onTap: () => context.pushNamed(AppRoutes.addTask),
-        child: Container(
-          height: 60.w,
-          width: 60.w,
-          padding: EdgeInsets.all(12.r),
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: Colors.deepOrange, // customize
-          ),
-          child: SvgPicture.asset(
-            AppIcons.fingerPrint,
-            width: 32.w,
-            height: 32.h,
-            colorFilter: const ColorFilter.mode(Colors.white, BlendMode.srcIn),
-          ),
-        ),
-      ),
-      bottomNavigationBar: BottomAppBar(
-        surfaceTintColor: AppColors.background,
-        height: 68.h,
-        shape: const CircularNotchedRectangle(),
-        notchMargin: 12.r,
-        color: AppColors.background,
-        elevation: 0,
-        child: GestureDetector(
-          onTap: () {},
-          behavior: HitTestBehavior.opaque,
-          child: SizedBox(
-            height: 70.h,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: <Widget>[
-                _buildNavItem(0, AppIcons.home, AppStrings.instance.home),
-                _buildNavItem(
-                  1,
-                  AppIcons.calender,
-                  AppStrings.instance.calendar,
+    return BlocBuilder<GlobalCubit, GlobalState>(
+      builder: (context, state) {
+        final user = state.user;
+        final showFab = RoleManager.canAddTask(user);
+
+        // Dynamically compute tabs based on user module & role
+        final List<_TabItem> tabs = [];
+
+        if (RoleManager.isOperationsManagement(user)) {
+          if (RoleManager.isManagement(user)) {
+            // Supervisor / Manager in Operations Management
+            tabs.add(
+              _TabItem(
+                screen: BlocProvider(
+                  create: (_) => getIt<TaskManagerHomeCubit>(),
+                  child: const TaskManagerHomeScreen(),
                 ),
-                SizedBox(width: 60.w), // space for FAB
-                _buildNavItem(2, AppIcons.orders, AppStrings.instance.orders),
-                _buildNavItem(
-                  3,
-                  AppIcons.settings,
-                  AppStrings.instance.settings,
+                icon: AppIcons.home,
+                label: AppStrings.instance.home,
+              ),
+            );
+            tabs.add(
+              _TabItem(
+                screen: const HomeScreen(),
+                icon: AppIcons.calender,
+                label: AppStrings.instance.calendar,
+              ),
+            );
+            tabs.add(
+              _TabItem(
+                screen: const CustomersHome(),
+                icon: AppIcons.orders,
+                label: AppStrings.instance.orders,
+              ),
+            );
+          } else {
+            // Worker / Technician in Operations Management
+            tabs.add(
+              _TabItem(
+                screen: const HomeScreen(),
+                icon: AppIcons.home,
+                label: AppStrings.instance.home,
+              ),
+            );
+          }
+        } else {
+          // Default fallbacks
+          tabs.add(
+            _TabItem(
+              screen: const HomeScreen(),
+              icon: AppIcons.home,
+              label: AppStrings.instance.home,
+            ),
+          );
+        }
+
+        // Settings is always available
+        tabs.add(
+          _TabItem(
+            screen: const SettingsScreen(),
+            icon: AppIcons.settings,
+            label: AppStrings.instance.settings,
+          ),
+        );
+
+        // Safely bounds check _currentIndex in case tabs count changes dynamically
+        final activeIndex = _currentIndex >= tabs.length ? 0 : _currentIndex;
+
+        return Scaffold(
+          backgroundColor: AppColors.white,
+          body: PageView(
+            controller: _pageController,
+            onPageChanged: _onPageChanged,
+            children: tabs.map((t) => t.screen).toList(),
+          ),
+          floatingActionButtonLocation:
+              FloatingActionButtonLocation.centerDocked,
+          extendBody: true,
+          floatingActionButton:
+              showFab
+                  ? GestureDetector(
+                    onTap: () => context.pushNamed(AppRoutes.addTask),
+                    child: Container(
+                      height: 60.w,
+                      width: 60.w,
+                      padding: EdgeInsets.all(12.r),
+                      decoration: const BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: Colors.deepOrange,
+                      ),
+                      child: SvgPicture.asset(
+                        AppIcons.fingerPrint,
+                        width: 32.w,
+                        height: 32.h,
+                        colorFilter: const ColorFilter.mode(
+                          Colors.white,
+                          BlendMode.srcIn,
+                        ),
+                      ),
+                    ),
+                  )
+                  : null,
+          bottomNavigationBar: BottomAppBar(
+            surfaceTintColor: AppColors.background,
+            height: 68.h,
+            shape: showFab ? const CircularNotchedRectangle() : null,
+            notchMargin: 12.r,
+            color: AppColors.background,
+            elevation: 0,
+            child: GestureDetector(
+              onTap: () {},
+              behavior: HitTestBehavior.opaque,
+              child: SizedBox(
+                height: 70.h,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  children: <Widget>[
+                    for (int i = 0; i < tabs.length; i++) ...[
+                      if (showFab && i == 2 && tabs.length > 2)
+                        SizedBox(width: 60.w),
+                      _buildNavItem(
+                        i,
+                        tabs[i].icon,
+                        tabs[i].label,
+                        activeIndex,
+                      ),
+                    ],
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 
-  Widget _buildNavItem(int index, String iconPath, String label) {
-    final isSelected = _currentIndex == index;
+  Widget _buildNavItem(
+    int index,
+    String iconPath,
+    String label,
+    int activeIndex,
+  ) {
+    final isSelected = activeIndex == index;
     return GestureDetector(
       onTap: () => _onItemTapped(index),
       child: Column(

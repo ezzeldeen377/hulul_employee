@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hulul_employee/core/constants/app_strings.dart';
 import 'package:hulul_employee/core/di/di.dart';
@@ -54,10 +55,9 @@ class RouteGenerator {
 
     switch (settings.name) {
       case AppRoutes.initial:
+        final targetRoute = args as String? ?? AppRoutes.onboarding;
         return MaterialPageRoute(
-          builder:
-              (_) =>
-                  const Scaffold(body: Center(child: Text('Initial Screen'))),
+          builder: (_) => _RouteRedirect(targetRoute: targetRoute),
         );
       case AppRoutes.activeAccount:
         return SlidePageRoute(
@@ -226,5 +226,37 @@ class RouteGenerator {
               ),
         );
     }
+  }
+}
+
+/// Immediately redirects to [targetRoute] using pushNamedAndRemoveAll
+/// so the '/' initial entry is removed from the navigation stack.
+class _RouteRedirect extends StatefulWidget {
+  final String targetRoute;
+  const _RouteRedirect({required this.targetRoute});
+
+  @override
+  State<_RouteRedirect> createState() => _RouteRedirectState();
+}
+
+class _RouteRedirectState extends State<_RouteRedirect> {
+  @override
+  void initState() {
+    super.initState();
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      Navigator.of(context).pushNamedAndRemoveUntil(
+        widget.targetRoute,
+        (_) => false,
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return const Scaffold(
+      backgroundColor: Colors.white,
+      body: SizedBox.shrink(),
+    );
   }
 }

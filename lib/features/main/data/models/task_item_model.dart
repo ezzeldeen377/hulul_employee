@@ -1,6 +1,7 @@
 import 'package:hulul_employee/core/constants/app_strings.dart';
 
 class TaskItemModel {
+  final int id;
   final String title;
   final String time;
   final String location;
@@ -9,6 +10,7 @@ class TaskItemModel {
   final bool isPriority;
 
   TaskItemModel({
+    required this.id,
     required this.title,
     required this.time,
     required this.location,
@@ -18,6 +20,7 @@ class TaskItemModel {
   });
 
   TaskItemModel copyWith({
+    int? id,
     String? title,
     String? time,
     String? location,
@@ -26,6 +29,7 @@ class TaskItemModel {
     bool? isPriority,
   }) {
     return TaskItemModel(
+      id: id ?? this.id,
       title: title ?? this.title,
       time: time ?? this.time,
       location: location ?? this.location,
@@ -37,6 +41,7 @@ class TaskItemModel {
 
   factory TaskItemModel.fromMap(Map<String, dynamic> map) {
     return TaskItemModel(
+      id: map['id'] as int? ?? 0,
       title: map['title'] as String,
       time: map['time'] as String,
       location: map['location'] as String,
@@ -48,6 +53,7 @@ class TaskItemModel {
 
   Map<String, dynamic> toMap() {
     return {
+      'id': id,
       'title': title,
       'time': time,
       'location': location,
@@ -59,6 +65,7 @@ class TaskItemModel {
 
   static final List<TaskItemModel> tasks = [
     TaskItemModel(
+      id: 1,
       title: 'تغير سباكه',
       time: '09:00 AM - 10:00 AM',
       location: '3438 الدائري الشمالي- الرياض - السعوديه',
@@ -67,49 +74,49 @@ class TaskItemModel {
       isPriority: true,
     ),
     TaskItemModel(
+      id: 2,
       title: 'تغير سباكه',
       time: '09:00 AM - 10:00 AM',
       location: '3438 الدائري الشمالي- الرياض - السعوديه',
       status: TaskStatus.notStarted,
       address: 'Riyadh, Riyadh, Saudi Arabia',
-            isPriority: true,
-
+      isPriority: true,
     ),
     TaskItemModel(
+      id: 3,
       title: 'تغير سباكه',
       time: '09:00 AM - 10:00 AM',
       location: '3438 الدائري الشمالي- الرياض - السعوديه',
       status: TaskStatus.late,
       address: 'Riyadh, Riyadh, Saudi Arabia',
-            isPriority: false,
-
+      isPriority: false,
     ),
     TaskItemModel(
+      id: 4,
       title: 'تغير سباكه',
       time: '09:00 AM - 10:00 AM',
       location: '3438 الدائري الشمالي- الرياض - السعوديه',
       status: TaskStatus.notStarted,
       address: 'Riyadh, Riyadh, Saudi Arabia',
-            isPriority: false,
-
+      isPriority: false,
     ),
     TaskItemModel(
+      id: 5,
       title: 'تغير سباكه',
       time: '09:00 AM - 10:00 AM',
       location: '3438 الدائري الشمالي- الرياض - السعوديه',
       status: TaskStatus.inProgress,
       address: 'Riyadh, Riyadh, Saudi Arabia',
-            isPriority: false,
-
+      isPriority: false,
     ),
     TaskItemModel(
+      id: 6,
       title: 'تغير سباكه',
       time: '09:00 AM - 10:00 AM',
       location: '3438 الدائري الشمالي- الرياض - السعوديه',
       status: TaskStatus.completed,
       address: 'Riyadh, Riyadh, Saudi Arabia',
-            isPriority: false,
-
+      isPriority: false,
     ),
   ];
 }
